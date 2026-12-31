@@ -47,8 +47,7 @@ h1 span{color:#ff3b4e;text-shadow:0 0 28px #ff3b4e}
 #touch #tview,#touch #tpause{width:52px;height:52px;top:66px;font-size:20px}
 #touch #tview{right:14px}
 #touch #tpause{left:14px}
-#touch #thorn{right:104px;bottom:22px}
-#touch #tflash{right:104px;bottom:106px}
+#touch #tflash{right:104px;bottom:22px}
 body.touch #left{left:14px;bottom:200px}
 body.touch #spd{font-size:44px}
 body.touch #keys{display:none}
@@ -65,7 +64,7 @@ body.touch #keys{display:none}
   <button data-key="ArrowLeft" aria-label="Chapga">&#9664;</button><button data-key="ArrowRight" aria-label="O'ngga">&#9654;</button>
   <button data-key="ArrowUp" aria-label="Gaz">&#9650;</button><button data-key="ArrowDown" aria-label="Tormoz">&#9660;</button>
   <button data-key="ShiftLeft">NITRO</button>
-  <button id="thorn" aria-label="Signal">&#128227;</button><button id="tflash" aria-label="Farani miltillatish">&#128161;</button>
+  <button id="tflash" aria-label="Farani miltillatish">&#128161;</button>
   <button id="tview" aria-label="Ko'rinish">&#128247;</button><button id="tpause" aria-label="Pauza">II</button>
 </div>
 <div id="pause"><b>Pauza</b><button id="resume">Davom etish</button><button id="exit">Menyu</button></div>
@@ -74,7 +73,7 @@ body.touch #keys{display:none}
   <div id="msg">Vazifani tanlang</div>
   <div id="btns"></div>
   <div id="cards"></div>
-  <div id="keys">← → burilish · ↑ gaz · ↓ tormoz · Shift nitro · H signal · F fara · C kamera · V salon · P pauza · M ovoz · B musiqa · Esc menyu</div>
+  <div id="keys">← → burilish · ↑ gaz · ↓ tormoz · Shift nitro · L fara · C kamera · V salon · P pauza · M ovoz · B musiqa · Esc menyu</div>
 </div>
 <script>
 "use strict";
@@ -740,7 +739,7 @@ const MISSIONS=[
 const keys={};
 const VIEWS=['Orqadan','Yaqindan','Salondan (rulda)','Yondan'];
 let state='menu',mi=0,speed=0,dist=0,px=0,vx=0,cars=[],items=[],spawn=0,itemSpawn=0,camMode=0,spin=0,time=0,shake=0,
-    flashT=0,hornT=0,steerIn=0,roll=0,rollV=0,pitch=0,pitchV=0,lastSpeed=0,lastVx=0,
+    flashT=0,steerIn=0,roll=0,rollV=0,pitch=0,pitchV=0,lastSpeed=0,lastVx=0,
     coins=0,near=0,fast=0,clock=0,lives=3,safe=0,nitro=0,boost=0,boosting=false,best=0,done={};
 try{best=+localStorage.getItem('tungiyol-best')||0;done=JSON.parse(localStorage.getItem('tungiyol-done')||'{}');}catch(e){}
 const save=()=>{try{localStorage.setItem('tungiyol-best',best);localStorage.setItem('tungiyol-done',JSON.stringify(done));}catch(e){}};
@@ -840,8 +839,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyC'){camMode=(camMode+1)%4;toast(VIEWS[camMode]);}
   if(e.code==='KeyV'){camMode=camMode===2?0:2;toast(VIEWS[camMode]);}
   if(e.code==='KeyM')muted=!muted;
-  if(e.code==='KeyH')honk();
-  if(e.code==='KeyF')flash();
+  if(e.code==='KeyL')flash();
   if(e.code==='KeyP'&&(state==='play'||state==='pause'))setPause(state==='play');
   if(e.code==='Escape')toMenu();
 });
@@ -867,11 +865,11 @@ for(const b of document.querySelectorAll('#touch [data-key]')){
   for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>set(false));
 }
 $('touch').addEventListener('contextmenu',e=>e.preventDefault());
-for(const [id,fn] of [['thorn',honk],['tflash',flash]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn();});
+for(const [id,fn] of [['tflash',flash]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn();});
 $('tview').onclick=e=>{e.currentTarget.blur();camMode=(camMode+1)%4;toast(VIEWS[camMode]);};
 $('tpause').onclick=e=>{e.currentTarget.blur();if(state==='play'||state==='pause')setPause(state==='play');};
 
-/* ---------- horn and headlight flash ---------- */
+/* ---------- headlight flash ---------- */
 const flashOn=()=>flashT>0&&Math.floor(flashT*7)%2===1;
 /* cars ahead in our way signal and move to a free lane */
 function giveWay(){
@@ -883,10 +881,6 @@ function giveWay(){
     c.move={from:c.x,to:free[0]*4,t:-0.35-Math.random()*0.25,side:free[0]>c.lane?1:-1};
     c.lane=free[0];
   }
-}
-function honk(){
-  if(state!=='play'||hornT>0)return;
-  hornT=0.45;beep(415,0.55,'square');beep(494,0.55,'square');giveWay();
 }
 function flash(){
   if(state!=='play'||flashT>0)return;
@@ -903,7 +897,7 @@ function steerTraffic(c,dt){
 /* ---------- update ---------- */
 function update(dt){
   if(state==='pause'){if(vol)vol.gain.value=0;return;}
-  time+=dt;toastT=Math.max(0,toastT-dt);flashT=Math.max(0,flashT-dt);hornT=Math.max(0,hornT-dt);
+  time+=dt;toastT=Math.max(0,toastT-dt);flashT=Math.max(0,flashT-dt);
   const gas=keys.ArrowUp||keys.KeyW,brake=keys.ArrowDown||keys.KeyS;
   const steer=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
   boosting=false;
